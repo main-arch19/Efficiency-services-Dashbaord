@@ -36,7 +36,7 @@ function SummaryChip({ label, value, color }) {
   )
 }
 
-export default function InvoiceTracker({ invoices, setInvoices }) {
+export default function InvoiceTracker({ invoices, setInvoices, updateStatus }) {
   const [filter, setFilter] = useState('All')
   const [expanded, setExpanded] = useState(null)
 
@@ -47,9 +47,7 @@ export default function InvoiceTracker({ invoices, setInvoices }) {
     : invoices.filter(inv => inv.status === filter)
 
   function markPaid(id) {
-    setInvoices(prev =>
-      prev.map(inv => inv.id === id ? { ...inv, status: 'Paid' } : inv)
-    )
+    updateStatus(id, 'Paid')
     setExpanded(null)
   }
 

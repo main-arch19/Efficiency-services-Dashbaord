@@ -1,10 +1,9 @@
 import React from 'react'
-import { PLATFORMS } from '../../data/advertisingData'
 import AdSpendSummaryBar from './AdSpendSummaryBar'
 import PlatformCard from './PlatformCard'
 
-export default function AdvertisingPanel({ revenue }) {
-  const totalAdSpend = PLATFORMS.reduce((s, p) => s + p.spend, 0)
+export default function AdvertisingPanel({ revenue, platforms }) {
+  const totalAdSpend = platforms.reduce((s, p) => s + p.spend, 0)
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column' }}>
@@ -31,7 +30,7 @@ export default function AdvertisingPanel({ revenue }) {
         gridTemplateColumns: 'repeat(3, 1fr)',
         gap: 14,
       }} className="platform-cards-grid">
-        {PLATFORMS.map(p => (
+        {platforms.map(p => (
           <PlatformCard key={p.id} platform={p} />
         ))}
       </div>

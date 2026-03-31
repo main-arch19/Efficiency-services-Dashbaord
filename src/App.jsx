@@ -1,19 +1,34 @@
-import React, { useState, useMemo } from 'react'
+import React, { useMemo } from 'react'
+import { useAuth } from './context/AuthContext'
 import { useProfitCalculator } from './hooks/useProfitCalculator'
-import { PLATFORMS } from './data/advertisingData'
-import { INITIAL_INVOICES } from './data/invoiceData'
+import { useInvoices } from './hooks/useInvoices'
+import { useAdPlatforms } from './hooks/useAdPlatforms'
 
+import LoginPage from './components/auth/LoginPage'
 import Header from './components/Header'
 import ProfitTracker from './components/profit/ProfitTracker'
 import AdvertisingPanel from './components/advertising/AdvertisingPanel'
 import ConversionBreakdown from './components/conversion/ConversionBreakdown'
 import InvoiceTracker from './components/invoices/InvoiceTracker'
 
-const totalAdSpend = PLATFORMS.reduce((s, p) => s + p.spend, 0)
-
 export default function App() {
+  const { session } = useAuth()
+
+  if (session === undefined) return null   // auth state still loading
+  if (!session) return <LoginPage />       // not logged in
+
+  return <Dashboard />
+}
+
+function Dashboard() {
   const calc = useProfitCalculator()
-  const [invoices, setInvoices] = useState(INITIAL_INVOICES)
+  const { invoices, setInvoices, updateStatus } = useInvoices()
+  const { platforms } = useAdPlatforms()
+
+  const totalAdSpend = useMemo(() =>
+    platforms.reduce((s, p) => s + p.spend, 0),
+    [platforms]
+  )
 
   const outstandingTotal = useMemo(() =>
     invoices
@@ -56,15 +71,19 @@ export default function App() {
           marginBottom: 0,
         }} className="middle-grid">
           <div className="card">
-            <AdvertisingPanel revenue={calc.inputs.revenue} />
+            <AdvertisingPanel revenue={calc.inputs.revenue} platforms={platforms} />
           </div>
           <div className="card">
-            <ConversionBreakdown />
+            <ConversionBreakdown platforms={platforms} />
           </div>
         </div>
 
         {/* ── Section 4: Invoice Tracker ── */}
-        <InvoiceTracker invoices={invoices} setInvoices={setInvoices} />
+        <InvoiceTracker
+          invoices={invoices}
+          setInvoices={setInvoices}
+          updateStatus={updateStatus}
+        />
       </main>
 
       {/* Responsive styles */}

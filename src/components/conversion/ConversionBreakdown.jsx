@@ -1,13 +1,12 @@
 import React from 'react'
-import { PLATFORMS } from '../../data/advertisingData'
 
 const RANK_COLORS = { 1: '#F59E0B', 2: '#94A3B8', 3: '#CD7C3C' }
 const RANK_LABELS = { 1: '1st', 2: '2nd', 3: '3rd' }
 
-export default function ConversionBreakdown() {
-  const totalImpressions = PLATFORMS.reduce((s, p) => s + p.impressions, 0)
-  const totalClicks      = PLATFORMS.reduce((s, p) => s + p.clicks, 0)
-  const totalConversions = PLATFORMS.reduce((s, p) => s + p.conversions, 0)
+export default function ConversionBreakdown({ platforms }) {
+  const totalImpressions = platforms.reduce((s, p) => s + p.impressions, 0)
+  const totalClicks      = platforms.reduce((s, p) => s + p.clicks, 0)
+  const totalConversions = platforms.reduce((s, p) => s + p.conversions, 0)
 
   const clicksPct = ((totalClicks / totalImpressions) * 100).toFixed(2)
   const convPct   = ((totalConversions / totalClicks) * 100).toFixed(2)
@@ -16,10 +15,10 @@ export default function ConversionBreakdown() {
   const convDrop  = (100 - parseFloat(convPct)).toFixed(1)
 
   // Best CPC platform
-  const bestCPC = [...PLATFORMS].sort((a, b) => a.costPerConv - b.costPerConv)[0]
+  const bestCPC = [...platforms].sort((a, b) => a.costPerConv - b.costPerConv)[0]
 
   // Sort by ROAS for ranking
-  const ranked = [...PLATFORMS].sort((a, b) => b.roas - a.roas)
+  const ranked = [...platforms].sort((a, b) => b.roas - a.roas)
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 16, height: '100%' }}>

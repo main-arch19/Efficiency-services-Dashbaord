@@ -1,9 +1,10 @@
-import React from 'react'
+import React, { useState, useEffect } from 'react'
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
   Legend, ResponsiveContainer,
 } from 'recharts'
 import { SIX_MONTH_DATA } from '../../data/profitData'
+import { supabase } from '../../lib/supabase'
 
 function formatK(value) {
   return '$' + (value / 1000).toFixed(0) + 'k'
@@ -36,9 +37,21 @@ function CustomTooltip({ active, payload, label }) {
 }
 
 export default function RevenueExpenseChart({ currentMonthData }) {
-  // Merge current month's live data into the chart
-  const data = SIX_MONTH_DATA.map((d, i) =>
-    i === SIX_MONTH_DATA.length - 1 && currentMonthData
+  const [monthlyData, setMonthlyData] = useState(SIX_MONTH_DATA)
+
+  useEffect(() => {
+    supabase
+      .from('monthly_financials')
+      .select('month, revenue, expenses')
+      .order('id', { ascending: true })
+      .then(({ data, error }) => {
+        if (!error && data && data.length > 0) setMonthlyData(data)
+      })
+  }, [])
+
+  // Merge current month's live data into the last bar
+  const data = monthlyData.map((d, i) =>
+    i === monthlyData.length - 1 && currentMonthData
       ? { ...d, revenue: currentMonthData.revenue, expenses: currentMonthData.expenses }
       : d
   )
