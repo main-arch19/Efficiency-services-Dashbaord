@@ -14,7 +14,11 @@ import InvoiceTracker from './components/invoices/InvoiceTracker'
 export default function App() {
   const { session } = useAuth()
 
-  if (session === undefined) return null   // auth state still loading
+  if (session === undefined) return (
+    <div style={{ minHeight: '100vh', background: 'var(--bg-primary)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <p style={{ color: 'var(--text-secondary)' }}>Loading…</p>
+    </div>
+  )   // auth state still loading
   if (!session) return <LoginPage />       // not logged in
 
   return <Dashboard />
