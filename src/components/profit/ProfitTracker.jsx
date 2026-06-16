@@ -4,7 +4,7 @@ import ProfitGauge from './ProfitGauge'
 import InputPanel from './InputPanel'
 import RevenueExpenseChart from './RevenueExpenseChart'
 
-export default function ProfitTracker({ inputs, totalExpenses, netProfit, profitMargin, updateInput, recalculate }) {
+export default function ProfitTracker({ inputs, totalExpenses, netProfit, profitMargin, updateInput, recalculate, selectedMonth, selectMonth, monthOptions, months }) {
   return (
     <section className="card" style={{ marginBottom: 20 }}>
       <div style={{
@@ -62,15 +62,16 @@ export default function ProfitTracker({ inputs, totalExpenses, netProfit, profit
             inputs={inputs}
             updateInput={updateInput}
             recalculate={recalculate}
+            selectedMonth={selectedMonth}
+            selectMonth={selectMonth}
+            monthOptions={monthOptions}
           />
         </div>
       </div>
 
       {/* Bar chart */}
       <div style={{ borderTop: '1px solid var(--border)', paddingTop: 20 }}>
-        <RevenueExpenseChart
-          currentMonthData={{ revenue: inputs.revenue, expenses: totalExpenses }}
-        />
+        <RevenueExpenseChart months={months} />
       </div>
     </section>
   )

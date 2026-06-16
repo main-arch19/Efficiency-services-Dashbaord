@@ -13,7 +13,7 @@ const FIELDS = [
   { key: 'misc',      label: 'Miscellaneous',        hint: 'Other expenses' },
 ]
 
-export default function InputPanel({ inputs, updateInput, recalculate }) {
+export default function InputPanel({ inputs, updateInput, recalculate, selectedMonth, selectMonth, monthOptions = [] }) {
   const [focused, setFocused] = useState(null)
   const [localVals, setLocalVals] = useState({})
 
@@ -48,6 +48,31 @@ export default function InputPanel({ inputs, updateInput, recalculate }) {
         marginBottom: 14,
       }}>
         Input Panel — Edit &amp; Recalculate
+      </div>
+
+      {/* Month selector — choose which month to edit / save */}
+      <div style={{ marginBottom: 12 }}>
+        <label style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          fontFamily: 'var(--font-ui)',
+          fontSize: 12,
+          color: 'var(--text-secondary)',
+          marginBottom: 4,
+        }}>
+          <span>Month</span>
+          <span style={{ color: 'var(--text-muted)', fontSize: 11 }}>Stored separately</span>
+        </label>
+        <select
+          className="input-field"
+          value={selectedMonth}
+          onChange={e => selectMonth?.(e.target.value)}
+          style={{ cursor: 'pointer', appearance: 'auto' }}
+        >
+          {monthOptions.map(({ key, label }) => (
+            <option key={key} value={key}>{label}</option>
+          ))}
+        </select>
       </div>
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>

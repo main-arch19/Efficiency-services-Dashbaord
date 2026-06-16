@@ -1,10 +1,9 @@
-import React, { useState, useEffect } from 'react'
+import React from 'react'
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
   Legend, ResponsiveContainer,
 } from 'recharts'
 import { SIX_MONTH_DATA } from '../../data/profitData'
-import { supabase } from '../../lib/supabase'
 
 function formatK(value) {
   return '$' + (value / 1000).toFixed(0) + 'k'
@@ -36,25 +35,11 @@ function CustomTooltip({ active, payload, label }) {
   )
 }
 
-export default function RevenueExpenseChart({ currentMonthData }) {
-  const [monthlyData, setMonthlyData] = useState(SIX_MONTH_DATA)
-
-  useEffect(() => {
-    supabase
-      .from('monthly_financials')
-      .select('month, revenue, expenses')
-      .order('id', { ascending: true })
-      .then(({ data, error }) => {
-        if (!error && data && data.length > 0) setMonthlyData(data)
-      })
-  }, [])
-
-  // Merge current month's live data into the last bar
-  const data = monthlyData.map((d, i) =>
-    i === monthlyData.length - 1 && currentMonthData
-      ? { ...d, revenue: currentMonthData.revenue, expenses: currentMonthData.expenses }
-      : d
-  )
+export default function RevenueExpenseChart({ months }) {
+  // Use the saved month-over-month series; fall back to seed data when empty.
+  const source = months && months.length > 0 ? months : SIX_MONTH_DATA
+  // Show the most recent 6 months
+  const data = source.slice(-6)
 
   return (
     <div>
@@ -67,7 +52,7 @@ export default function RevenueExpenseChart({ currentMonthData }) {
         color: 'var(--text-muted)',
         marginBottom: 14,
       }}>
-        6-Month Revenue vs Expenses
+        Revenue vs Expenses — Monthly
       </div>
 
       <div style={{ height: 200 }}>
