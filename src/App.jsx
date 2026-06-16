@@ -3,13 +3,14 @@ import { useAuth } from './context/AuthContext'
 import { useProfitCalculator } from './hooks/useProfitCalculator'
 import { useInvoices } from './hooks/useInvoices'
 import { useAdPlatforms } from './hooks/useAdPlatforms'
+import { useCustomers } from './hooks/useCustomers'
 
 import LoginPage from './components/auth/LoginPage'
 import Header from './components/Header'
 import ProfitTracker from './components/profit/ProfitTracker'
 import AdvertisingPanel from './components/advertising/AdvertisingPanel'
 import ConversionBreakdown from './components/conversion/ConversionBreakdown'
-import InvoiceTracker from './components/invoices/InvoiceTracker'
+import CustomerSearch from './components/customers/CustomerSearch'
 
 export default function App() {
   const { session } = useAuth()
@@ -26,8 +27,25 @@ export default function App() {
 
 function Dashboard() {
   const calc = useProfitCalculator()
-  const { invoices, setInvoices, updateStatus } = useInvoices()
+  const { invoices } = useInvoices()
   const { platforms } = useAdPlatforms()
+  const {
+    clients,
+    loading: customersLoading,
+    error: customersError,
+    search: searchCustomers,
+  } = useCustomers()
+
+  // The action side-effect lives here, outside the presentational panel.
+  // Replace the console call with the real invoice/email/agreement API.
+  function handleCustomerAction({ type, clientId }) {
+    console.info('[CustomerSearch] confirmed action', { type, clientId })
+  }
+
+  // Hook point for the "add client" flow (form/modal). Stubbed for now.
+  function handleAddClient() {
+    console.info('[CustomerSearch] add client clicked')
+  }
 
   const totalAdSpend = useMemo(() =>
     platforms.reduce((s, p) => s + p.spend, 0),
@@ -64,6 +82,10 @@ function Dashboard() {
           profitMargin={calc.profitMargin}
           updateInput={calc.updateInput}
           recalculate={calc.recalculate}
+          selectedMonth={calc.selectedMonth}
+          selectMonth={calc.selectMonth}
+          monthOptions={calc.monthOptions}
+          months={calc.months}
         />
 
         {/* ── Section 2+3: Advertising + Conversion sidebar ── */}
@@ -82,12 +104,17 @@ function Dashboard() {
           </div>
         </div>
 
-        {/* ── Section 4: Invoice Tracker ── */}
-        <InvoiceTracker
-          invoices={invoices}
-          setInvoices={setInvoices}
-          updateStatus={updateStatus}
-        />
+        {/* ── Section 4: Customer Search ── */}
+        <section className="card" style={{ marginTop: 20 }}>
+          <CustomerSearch
+            clients={clients}
+            loading={customersLoading}
+            error={customersError}
+            onSearch={searchCustomers}
+            onAction={handleCustomerAction}
+            onAddClient={handleAddClient}
+          />
+        </section>
       </main>
 
       {/* Responsive styles */}

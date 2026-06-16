@@ -190,6 +190,28 @@ body {
 }
 .btn-green:hover { background: #0ea572; }
 
+.btn-blue {
+  background: var(--color-blue);
+  color: #fff;
+}
+.btn-blue:hover { background: #2f72e6; }
+
+.btn-slate {
+  background: var(--color-gray);
+  color: #fff;
+}
+.btn-slate:hover { background: #5b6270; }
+
+/* Keep disabled buttons looking disabled — don't apply the brighter hover bg.
+   (We avoid pointer-events:none so native title tooltips still show on hover.) */
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.btn-green:disabled:hover  { background: var(--color-green); }
+.btn-blue:disabled:hover   { background: var(--color-blue); }
+.btn-slate:disabled:hover  { background: var(--color-gray); }
+
 .btn-amber-outline {
   background: transparent;
   color: var(--color-amber);
